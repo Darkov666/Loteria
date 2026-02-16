@@ -1,0 +1,39 @@
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Card {
+  id          Int      @id @default(autoincrement())
+  index       Int      @unique
+  name        String
+  imageUrl    String
+  audioUrl    String
+  createdAt   DateTime @default(now())
+  
+  appearances CardAppearance[]
+}
+
+model Game {
+  id          Int      @id @default(autoincrement())
+  startedAt   DateTime @default(now())
+  endedAt     DateTime?
+  durationSec Int      @default(0)
+  cardsDrawn  Int      @default(0)
+  sequence    Json?    
+}
+
+model CardAppearance {
+  id        Int      @id @default(autoincrement())
+  cardId    Int
+  card      Card     @relation(fields: [cardId], references: [id])
+  count     Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@unique([cardId])
+}
